@@ -1,0 +1,35 @@
+# Библиотеките: инсталират се с npm ci
+node_modules/
+
+# Ключовете: само .env.example влиза в Git
+.env
+.env*.local
+
+# Генерирано от Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Нативните папки: създават се от npx expo run:android (prebuild)
+android/
+ios/
+
+# Сглобени файлове и ключове за подписване
+*.apk
+*.aab
+*.jks
+*.keystore
+!debug.keystore
+
+# Локалната база на Supabase
+supabase/.branches/
+supabase/.temp/
+
+# Системни и редакторски
+.DS_Store
+*.log
+npm-debug.*
+.idea/
+.vscode/
+coverage/
