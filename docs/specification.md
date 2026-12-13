@@ -138,7 +138,7 @@ trailguard/
 | `profiles` | `id`, `full_name` | Само собственикът |
 | `races` | `owner_id`, `name`, `race_date`, `status` (active / finished), `route`, `distance_m`, `ascent_m` | Организаторът, който го е създал |
 | `checkpoints` | `race_id`, `name`, `order_index`, `distance_m`, `lat`, `lng`, `is_finish`, `join_code` | Организаторът; доброволецът вижда своя пункт |
-| `participants` | `race_id`, `bib`, `full_name`, `emergency_phone` | Организаторът; доброволецът вижда само номер и име |
+| `participants` | `race_id`, `bib`, `full_name`, `emergency_phone` | Организаторът; доброволецът вижда номер, име и телефон само в своето състезание |
 | `volunteer_sessions` | `user_id`, `checkpoint_id` | Създава се при вход с код |
 | `passages` | `id` (от телефона), `checkpoint_id`, `bib`, `kind` (pass / dnf), `recorded_at` | Доброволецът добавя в своя пункт; организаторът чете |
 
@@ -333,14 +333,14 @@ d = 2R \arcsin\sqrt{\sin^2\frac{\varphi_2-\varphi_1}{2} + \cos\varphi_1\cos\varp
 
 ### 2.1. Локална база на телефона
 
-**Описание.** Малка SQLite база в телефона на доброволеца. В нея са пунктът, номерата и имената на участниците и всички отчитания, включително тези, които още не са изпратени.
+**Описание.** Малка SQLite база в телефона на доброволеца. В нея са пунктът, номерата, имената и телефоните за спешни случаи на участниците и всички отчитания, включително тези, които още не са изпратени.
 
 **Файлове и функции** (`src/data/local.ts`, с `expo-sqlite`).
 
 | Таблица | Колони | За какво |
 | --- | --- | --- |
 | `checkpoint` | `id`, `race_id`, `name`, `race_name` | Пунктът, в който е доброволецът (един ред) |
-| `participant` | `bib`, `full_name` | За да се вижда името при въвеждане на номер |
+| `participant` | `bib`, `full_name`, `emergency_phone` | Името при въвеждане на номер; телефонът при инцидент |
 | `outbox` | `id`, `checkpoint_id`, `bib`, `kind`, `recorded_at`, `status` | Всяко отчитане; `status` е `pending`, `sent` или `duplicate` |
 
 Функции:
@@ -581,9 +581,9 @@ d = 2R \arcsin\sqrt{\sin^2\frac{\varphi_2-\varphi_1}{2} + \cos\varphi_1\cos\varp
 
 | Действие | Организатор | Доброволец |
 | --- | --- | --- |
-| Вижда състезания, пунктове и участници | Само своите | Само своя пункт; участниците само като номер и име |
+| Вижда състезания, пунктове и участници | Само своите | Само своя пункт; участниците на това състезание (номер, име, телефон) |
 | Създава и променя състезания, пунктове, участници | Да, своите | Не |
-| Вижда телефоните за спешни случаи | Да, в своите състезания | Не |
+| Вижда телефоните за спешни случаи | Да, в своите състезания | Да, само в състезанието на своя пункт |
 | Добавя отчитане | Не | Да, само в своя пункт |
 | Вижда отчитанията | Всички в своите състезания | Само своите |
 
@@ -591,13 +591,13 @@ d = 2R \arcsin\sqrt{\sin^2\frac{\varphi_2-\varphi_1}{2} + \cos\varphi_1\cos\varp
 
 1. **RLS (Row Level Security)** е включен на всяка таблица. Таблица без правило не връща нищо.
 2. Две помощни функции казват кое е твое: `owns_race(race_id)` и `volunteers_at(checkpoint_id)`.
-3. Функциите `join_checkpoint` и `volunteer_participants` работят с правата на базата (`security definer`), но връщат само нужното: кода проверяват, а от участниците дават само номер и име.
+3. Функциите `join_checkpoint` и `volunteer_participants` работят с правата на базата (`security definer`), но връщат само нужното: кода проверяват, а участниците дават само на доброволец, влязъл в пункт от същото състезание.
 4. `submit_passages` работи с правата на доброволеца (`security invoker`), затова RLS проверява всеки запис.
 
 ### 5.3. Лични данни (GDPR)
 
 1. Пазят се само име, номер и телефон за спешни случаи, т.е. само данните, нужни за безопасността.
-2. Телефонът вижда само организаторът на състезанието.
+2. Телефонът виждат организаторът и доброволците в пунктовете на същото състезание, защото те първи реагират при инцидент на трасето. Доброволецът не може да чете таблицата с участниците директно и не вижда други състезания.
 3. Изтриването на състезание изтрива и участниците, и отчитанията му.
 4. В тестовете и на демото се ползват само измислени имена и телефони.
 
@@ -605,7 +605,7 @@ d = 2R \arcsin\sqrt{\sin^2\frac{\varphi_2-\varphi_1}{2} + \cos\varphi_1\cos\varp
 
 Вместо отделни автоматични тестове за базата, правата се проверяват на ръка веднъж, след точка 2. Резултатите влизат в глава 3.
 
-- [ ] Доброволец не вижда таблицата с участниците (0 реда), а само номер и име през приложението.
+- [ ] Доброволец не вижда таблицата с участниците директно (0 реда), а само участниците на своето състезание през `volunteer_participants`.
 - [ ] Доброволец не може да изпрати отчитане в чужд пункт (грешка `42501`).
 - [ ] Анонимен потребител не може да създаде състезание.
 - [ ] Организатор А не вижда състезанията на организатор Б.
@@ -855,7 +855,7 @@ create policy cp_owner on public.checkpoints
 create policy cp_volunteer_read on public.checkpoints
   for select to authenticated using (public.volunteers_at(id));
 
--- Участници: само организаторът (доброволците получават номер и име през функция)
+-- Участници: само организаторът (доброволците ги получават през функция volunteer_participants)
 create policy part_owner on public.participants
   for all to authenticated
   using (public.owns_race(race_id)) with check (public.owns_race(race_id));
@@ -931,11 +931,13 @@ begin
     from public.races r where r.id = cp.race_id;
 end $$;
 
--- Участниците за доброволеца: само номер и име, без телефоните
+-- Участниците за доброволеца: номер, име и телефон за спешни случаи.
+-- Доброволецът е най-близо до пострадал бегач, затова вижда телефона,
+-- но само за състезанието на пункта, в който е влязъл с код.
 create function public.volunteer_participants(p_checkpoint uuid)
-returns table (bib integer, full_name text)
+returns table (bib integer, full_name text, emergency_phone text)
 language sql stable security definer set search_path = '' as $$
-  select p.bib, p.full_name
+  select p.bib, p.full_name, p.emergency_phone
   from public.participants p
   join public.checkpoints c on c.race_id = p.race_id
   where c.id = p_checkpoint and public.volunteers_at(p_checkpoint)
