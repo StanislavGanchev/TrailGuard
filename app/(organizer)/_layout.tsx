@@ -7,8 +7,13 @@ import { signOut } from '@/data/auth';
 // Групата на организатора. Видима е само при вход с имейл (виж app/_layout.tsx).
 export default function OrganizerLayout() {
   return (
-    <Stack screenOptions={{ headerRight: SignOutButton }}>
-      <Stack.Screen name="index" options={{ title: 'Моите състезания' }} />
+    <Stack screenOptions={{ headerTintColor: colors.primary }}>
+      <Stack.Screen
+        name="index"
+        options={{ title: 'Моите състезания', headerRight: SignOutButton }}
+      />
+      <Stack.Screen name="new-race" options={{ title: 'Ново състезание' }} />
+      <Stack.Screen name="race/[id]/index" options={{ title: 'Състезание' }} />
     </Stack>
   );
 }
