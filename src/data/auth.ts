@@ -34,7 +34,21 @@ export function useSession(): SessionState {
   };
 }
 
-// Вход на организатор. Точка 1.1 добавя регистрацията и проверките на полетата.
+// Регистрация на организатор. Името отива в metadata на потребителя, а тригерът
+// handle_new_user в базата сам създава реда в profiles с това име.
+// Връща true, ако потребителят е влязъл веднага. Връща false, ако сървърът иска
+// първо потвърждение по имейл (в облачния Supabase това е включено по подразбиране).
+export async function signUp(email: string, password: string, fullName: string): Promise<boolean> {
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { data: { full_name: fullName.trim() } },
+  });
+  if (error) throw error;
+  return data.session !== null;
+}
+
+// Вход на организатор с имейл и парола.
 export async function signIn(email: string, password: string): Promise<void> {
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw error;
