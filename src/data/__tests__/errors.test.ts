@@ -11,6 +11,12 @@ const pgError = (code: string, message = '') =>
   new PostgrestError({ message, details: '', hint: '', code });
 
 describe('toBgMessage', () => {
+  it('зает номер на участник', () => {
+    expect(toBgMessage(pgError('23505', 'duplicate key value violates unique constraint'))).toBe(
+      MESSAGES.bibTaken,
+    );
+  });
+
   it('грешен имейл или парола', () => {
     const error = new AuthApiError('Invalid login credentials', 400, 'invalid_credentials');
     expect(toBgMessage(error)).toBe(MESSAGES.invalidCredentials);
@@ -68,7 +74,7 @@ describe('toBgMessage', () => {
   });
 
   it('всичко друго', () => {
-    expect(toBgMessage(pgError('23505', 'duplicate key value'))).toBe(MESSAGES.generic);
+    expect(toBgMessage(pgError('23503', 'foreign key violation'))).toBe(MESSAGES.generic);
   });
 
   it('null и undefined', () => {

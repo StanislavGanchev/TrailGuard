@@ -8,6 +8,7 @@ export const MESSAGES = {
   offline: 'Няма връзка с интернет.',
   invalidCode: 'Грешен код на пункта.',
   forbidden: 'Нямаш права за това действие.',
+  bibTaken: 'Този номер вече е зает.',
   generic: 'Нещо се обърка. Опитай пак.',
 } as const;
 
@@ -45,6 +46,8 @@ export function toBgMessage(error: unknown): string {
   // Кодове от PostgreSQL, които функциите в базата връщат нарочно.
   if (code === 'P0002') return MESSAGES.invalidCode;
   if (code === '42501') return MESSAGES.forbidden;
+  // Нарушена уникалност. Потребителят я среща само при зает номер на участник (1.6).
+  if (code === '23505') return MESSAGES.bibTaken;
 
   // Кодове от Supabase Auth; текстът е резервен вариант за по-стари версии на сървъра.
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(message)) {

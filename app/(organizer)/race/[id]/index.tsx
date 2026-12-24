@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -148,6 +148,13 @@ export default function RaceScreen() {
       <Text style={styles.details}>
         {formatDate(race.raceDate)} · {formatKm(race.distanceM)} · {formatAscent(race.ascentM)}
       </Text>
+      <View style={styles.top}>
+        <Button
+          title="Участници"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/race/[id]/participants', params: { id } })}
+        />
+      </View>
 
       <View style={styles.map}>
         <RaceMap route={race.route} markers={checkpoints} onPress={onMapPress} />
@@ -233,6 +240,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   loading: { marginTop: spacing.xl },
   details: { fontSize: fontSize.large, color: colors.text, padding: spacing.md },
+  top: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
   map: { flex: 1 },
   hint: {
     position: 'absolute',

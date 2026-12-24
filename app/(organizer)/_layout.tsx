@@ -14,6 +14,7 @@ export default function OrganizerLayout() {
       />
       <Stack.Screen name="new-race" options={{ title: 'Ново състезание' }} />
       <Stack.Screen name="race/[id]/index" options={{ title: 'Състезание' }} />
+      <Stack.Screen name="race/[id]/participants" options={{ title: 'Участници' }} />
     </Stack>
   );
 }
