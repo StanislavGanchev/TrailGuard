@@ -5,6 +5,7 @@ import {
   Alert,
   FlatList,
   Pressable,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -133,6 +134,18 @@ export default function RaceScreen() {
     ]);
   }
 
+  // Отваря менюто на телефона за споделяне (Viber, SMS …) с кода на пункта (1.7).
+  async function shareCode(cp: Checkpoint) {
+    if (!race) return;
+    try {
+      await Share.share({
+        message: `TrailGuard, пункт ${cp.name} на ${race.name}: код ${cp.joinCode}`,
+      });
+    } catch (e) {
+      setError(toBgMessage(e));
+    }
+  }
+
   if (!race) {
     return (
       <View style={styles.container}>
@@ -208,25 +221,39 @@ export default function RaceScreen() {
                 </Pressable>
               </View>
             ) : (
-              <View style={styles.row}>
-                <View style={styles.info}>
-                  <Text style={styles.name}>{item.name}</Text>
-                  <Text style={styles.km}>{formatKm(item.distanceM)}</Text>
+              <View style={styles.card}>
+                <View style={styles.cardTop}>
+                  <View style={styles.info}>
+                    <Text style={styles.name}>{item.name}</Text>
+                    <Text style={styles.km}>{formatKm(item.distanceM)}</Text>
+                  </View>
+                  <Text style={styles.code} accessibilityLabel={`Код ${item.joinCode}`}>
+                    {item.joinCode}
+                  </Text>
                 </View>
-                <Pressable
-                  accessibilityRole="button"
-                  hitSlop={spacing.sm}
-                  onPress={() => startRename(item)}
-                >
-                  <Text style={styles.link}>Преименувай</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  hitSlop={spacing.sm}
-                  onPress={() => confirmDelete(item)}
-                >
-                  <Text style={styles.delete}>Изтрий</Text>
-                </Pressable>
+                <View style={styles.cardActions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    hitSlop={spacing.sm}
+                    onPress={() => void shareCode(item)}
+                  >
+                    <Text style={styles.link}>Сподели</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    hitSlop={spacing.sm}
+                    onPress={() => startRename(item)}
+                  >
+                    <Text style={styles.link}>Преименувай</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    hitSlop={spacing.sm}
+                    onPress={() => confirmDelete(item)}
+                  >
+                    <Text style={styles.delete}>Изтрий</Text>
+                  </Pressable>
+                </View>
               </View>
             )
           }
@@ -270,6 +297,16 @@ const styles = StyleSheet.create({
   info: { flex: 1 },
   name: { fontSize: fontSize.large, fontWeight: '600', color: colors.text },
   km: { fontSize: fontSize.body, color: colors.textMuted },
+  card: {
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius,
+    backgroundColor: colors.surface,
+  },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  cardActions: { flexDirection: 'row', gap: spacing.lg },
+  // Кодът е с едър шрифт и разредени цифри, за да се диктува лесно (1.7).
+  code: { fontSize: fontSize.title, fontWeight: '700', color: colors.primary, letterSpacing: 2 },
   link: { fontSize: fontSize.body, fontWeight: '600', color: colors.primary },
   delete: { fontSize: fontSize.body, fontWeight: '600', color: colors.danger },
 });
