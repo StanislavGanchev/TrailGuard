@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { ErrorBanner } from '@/components/ErrorBanner';
@@ -134,8 +134,19 @@ export default function Checkin() {
     }
   }
 
-  // Името се показва само ако е за номера, който е в полето в момента.
-  const runnerName = found && found.bib === Number(bib) ? found.fullName : '';
+  // Отваря набирането на телефона с готов номер. Обаждането го пуска самият доброволец.
+  async function onCall(phone: string) {
+    clearMessages();
+    try {
+      await Linking.openURL(`tel:${phone.replace(/\s/g, '')}`);
+    } catch (e) {
+      setError(toBgMessage(e));
+    }
+  }
+
+  // Бегачът се показва само ако е за номера, който е в полето в момента.
+  const runner = found && found.bib === Number(bib) ? found : null;
+  const phone = runner?.emergencyPhone;
 
   return (
     <Screen scroll>
@@ -152,7 +163,14 @@ export default function Checkin() {
         onChangeText={(text) => void onChangeBib(text)}
         style={styles.bib}
       />
-      <Text style={styles.runner}>{runnerName}</Text>
+      <View>
+        <Text style={styles.runner}>{runner?.fullName}</Text>
+        {phone ? (
+          <Text style={styles.phone} accessibilityRole="link" onPress={() => void onCall(phone)}>
+            При инцидент: {phone}
+          </Text>
+        ) : null}
+      </View>
 
       <ErrorBanner message={error} />
       {info ? (
@@ -204,6 +222,13 @@ const styles = StyleSheet.create({
   bib: { fontSize: fontSize.bib, fontWeight: '700', textAlign: 'center', minHeight: 72 },
   // Редът заема място и когато е празен, за да не мърдат бутоните.
   runner: { fontSize: fontSize.large, minHeight: 28, textAlign: 'center', color: colors.text },
+  phone: {
+    fontSize: fontSize.large,
+    textAlign: 'center',
+    color: colors.primary,
+    textDecorationLine: 'underline',
+    paddingVertical: 12,
+  },
   info: { fontSize: fontSize.large, fontWeight: '600', color: colors.primary },
   heading: { fontSize: fontSize.large, fontWeight: '700', color: colors.text },
   muted: { fontSize: fontSize.body, color: colors.textMuted },
