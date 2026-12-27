@@ -7,6 +7,7 @@ export const MESSAGES = {
   weakPassword: 'Паролата трябва да е поне 6 знака.',
   offline: 'Няма връзка с интернет.',
   invalidCode: 'Грешен код на пункта.',
+  raceFinished: 'Състезанието е приключило.',
   forbidden: 'Нямаш права за това действие.',
   bibTaken: 'Този номер вече е зает.',
   generic: 'Нещо се обърка. Опитай пак.',
@@ -48,6 +49,9 @@ export function toBgMessage(error: unknown): string {
   if (code === '42501') return MESSAGES.forbidden;
   // Нарушена уникалност. Потребителят я среща само при зает номер на участник (1.6).
   if (code === '23505') return MESSAGES.bibTaken;
+
+  // Нашият код от joinWithCode (точка 2.2), не идва от базата.
+  if (code === 'race_finished') return MESSAGES.raceFinished;
 
   // Кодове от Supabase Auth; текстът е резервен вариант за по-стари версии на сървъра.
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(message)) {

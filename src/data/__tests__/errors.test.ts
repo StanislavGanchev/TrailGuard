@@ -67,6 +67,12 @@ describe('toBgMessage', () => {
     expect(toBgMessage(pgError('P0002', 'invalid code'))).toBe(MESSAGES.invalidCode);
   });
 
+  it('код race_finished: състезанието е приключило', () => {
+    expect(toBgMessage(Object.assign(new Error('x'), { code: 'race_finished' }))).toBe(
+      MESSAGES.raceFinished,
+    );
+  });
+
   it('код 42501: няма права', () => {
     expect(toBgMessage(pgError('42501', 'new row violates row-level security policy'))).toBe(
       MESSAGES.forbidden,
